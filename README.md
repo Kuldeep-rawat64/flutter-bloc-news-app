@@ -62,3 +62,4 @@ The app uses the Floor library to interact with a local SQLite database. News ar
    ```bash
    flutter run
    
+# flutter-bloc-news-app
