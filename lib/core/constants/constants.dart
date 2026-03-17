@@ -1,6 +1,9 @@
 const String newsAPIBaseURL = "https://newsapi.org/v2/";
-// add your api key here
-const String newsAPIKey = '';
+
+const String newsAPIKey = String.fromEnvironment(
+  'NEWS_API_KEY',
+  defaultValue: '46f08c3a693d4af394cd985b29aaccbe',
+);
 const String countryQuery = 'us';
 const String categoryQuery = 'technology';
 const String kDefaultImage =

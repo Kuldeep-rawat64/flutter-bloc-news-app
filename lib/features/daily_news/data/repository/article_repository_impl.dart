@@ -13,11 +13,29 @@ class ArticeRepositoryImpl implements ArticleRepository {
   final NewsApiService _newsApiService;
   final AppDatabase _appDatabase;
   ArticeRepositoryImpl(this._newsApiService, this._appDatabase);
+
+  bool _isLikelyNewsApiKeyFormat(String key) {
+    final trimmedKey = key.trim();
+    return RegExp(r'^[a-zA-Z0-9]{32}$').hasMatch(trimmedKey);
+  }
+
   @override
   Future<DataState<List<ArticleModel>>> getNewsArticles() async {
+    final trimmedApiKey = newsAPIKey.trim();
+    if (!_isLikelyNewsApiKeyFormat(trimmedApiKey)) {
+      return DataFailed(
+        DioException(
+          requestOptions: RequestOptions(path: 'top-headlines'),
+          error:
+              'Invalid NEWS_API_KEY. Run with --dart-define=NEWS_API_KEY=<your_newsapi_key>.',
+          type: DioExceptionType.badResponse,
+        ),
+      );
+    }
+
     try {
       final httpResponse = await _newsApiService.getNewsArticles(
-        apiKey: newsAPIKey,
+        apiKey: trimmedApiKey,
         country: countryQuery,
         category: categoryQuery,
       );
@@ -46,11 +64,13 @@ class ArticeRepositoryImpl implements ArticleRepository {
 
   @override
   Future<void> removeArticle(ArticleEntity article) {
-    return _appDatabase.articleDao.deleteArticle(ArticleModel.fromEntity(article));
+    return _appDatabase.articleDao
+        .deleteArticle(ArticleModel.fromEntity(article));
   }
 
   @override
   Future<void> saveArticle(ArticleEntity article) {
-    return _appDatabase.articleDao.insertArticle(ArticleModel.fromEntity(article));
+    return _appDatabase.articleDao
+        .insertArticle(ArticleModel.fromEntity(article));
   }
 }
